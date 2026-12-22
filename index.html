@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ورود با گوگل</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background: #f2f4f7; margin: 0; padding: 24px; }
+    .card { max-width: 360px; margin: 60px auto; background: #fff; padding: 28px;
+            border-radius: 12px; text-align: center; box-shadow: 0 2px 12px #0001; }
+    #btn { display: flex; justify-content: center; }
+    #result { line-height: 2; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3>ورود با گوگل</h3>
+    <div id="btn"></div>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    // Client ID خودت را اینجا بگذار
+    const CLIENT_ID = "YOUR_ID.apps.googleusercontent.com";
+    const result = document.getElementById("result");
+
+    function onLogin(response) {
+      const part = response.credential.split(".")[1]
+        .replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = Uint8Array.from(atob(part), c => c.charCodeAt(0));
+      const user = JSON.parse(new TextDecoder().decode(bytes));
+      result.textContent = "سلام " + user.name + " (" + user.email + ")";
+    }
+
+    function init() {
+      if (CLIENT_ID.startsWith("YOUR_ID")) {
+        result.textContent = "اول Client ID را داخل کد بگذارید.";
+        return;
+      }
+      google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onLogin });
+      google.accounts.id.renderButton(document.getElementById("btn"),
+        { theme: "outline", size: "large" });
+    }
+
+    function loadError() {
+      result.textContent = "اسکریپت گوگل لود نشد. اینترنت یا IP را بررسی کنید.";
+    }
+  </script>
+  <script src="https://accounts.google.com/gsi/client" async onload="init()" onerror="loadError()"></script>
+</body>
+</html>
